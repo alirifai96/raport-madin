@@ -125,10 +125,12 @@
       this.epoch++; var c = this.c, self = this;
       Object.keys(c).forEach(function (k) { c[k].basi = true; c[k].tulis = true; });
       (hasil || []).forEach(function (r, i) { var q = minta && minta[i]; if (r && r.ok && q) self.c[self.kunci(q[0], q[1])] = { d: r.data, t: Date.now(), h: hashData(r.data) }; });
+      /* turbo2: setelah tulis, data menu utama peran ini diambil ulang di latar (1 batch) agar menu berikutnya tetap instan & segar */
+      clearTimeout(this._tPf); this._tPf = setTimeout(function () { if (g.App && App.prefetchPeran) App.prefetchPeran(); }, 350);
     },
     hapusSemua: function () { this.c = {}; this.inflight = {}; this.epoch++; try { sessionStorage.removeItem('rm_swr_' + Sesi.uid()); } catch (e) { } },
     prefetch: function (daftar, segera) {
-      var self = this, f = function () { daftar.forEach(function (x) { var k = self.kunci(x[0], x[1]); if (!self.c[k] && !self.inflight[k]) self._jaringan(x[0], x[1] || {}, k, true); }); };
+      var self = this, f = function () { daftar.forEach(function (x) { var k = self.kunci(x[0], x[1]), e = self.c[k]; if ((!e || e.tulis) && !self.inflight[k]) self._jaringan(x[0], x[1] || {}, k, true); }); };
       if (segera) f(); else if (g.requestIdleCallback) requestIdleCallback(f, { timeout: 2500 }); else setTimeout(f, 900);
     },
     simpanSesi: U.debounce(function () { try { var o = {}; Object.keys(Data.c).filter(function (k) { return k.indexOf('cetak.data') !== 0; }).sort(function (a, b) { return Data.c[b].t - Data.c[a].t; }).slice(0, 30).forEach(function (k) { o[k] = Data.c[k]; }); sessionStorage.setItem('rm_swr_' + Sesi.uid(), JSON.stringify(o)); } catch (e) { } }, 1200),

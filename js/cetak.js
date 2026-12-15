@@ -14,9 +14,8 @@
   function urlVerif(kode) { return location.href.split('#')[0] + '#/v/' + kode; }
   function qrSvg(teks) { try { var q = qrcode(0, 'M'); q.addData(teks); q.make(); return q.createSvgTag({ cellSize: 2, margin: 0, scalable: true }); } catch (e) { return ''; } }
   function logoKop(set) {
-    var id = set.logo_id;
-    if (id) return '<img class="logo" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w400" alt="" referrerpolicy="no-referrer">';
-    return '<div class="logo-ganti"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#000" stroke-width="1.2"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div>';
+    /* logo unggahan (data kecil di Pengaturan) atau logo bawaan madrasah; utuh, tidak dipotong */
+    return '<img class="logo" src="' + esc(set.logo_data || './img/logo-kop.jpg') + '" alt="">';
   }
   function kop(set) {
     return '<div class="kop serif">' + logoKop(set) + '<div class="teks"><div class="y">' + esc(set.nama_yayasan) + '</div><div class="m">' + esc(set.nama_madrasah) + '</div><div class="s">STATUS : ' + esc(set.status_madrasah) + '</div><div class="a">' + esc(set.alamat) + '</div></div><div></div></div>';

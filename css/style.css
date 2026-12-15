@@ -76,7 +76,12 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.2; }
 .sidebar { position: fixed; inset: 0 auto 0 0; width: var(--sb); background: var(--sidebar); color: #fff; display: flex; flex-direction: column; z-index: 40; padding: 14px 10px; }
 .merek { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; border-bottom: 1px solid rgba(255,255,255,.10); margin-bottom: 10px; }
 .logo-bulat { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #0B3220; box-shadow: 0 0 0 2px var(--emas); color: var(--emas-terang); overflow: hidden; }
-.logo-bulat img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.logo-bulat img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.logo-bulat.ada-logo { background: #fff; }
+.logo-bulat.ada-logo img.kustom { padding: 9%; }
+.logo-bulat.ada-logo.bawaan { box-shadow: none; }
+.logo-bulat.ada-logo.bawaan img { background: transparent; }
+.logo-top { display: none; }
 .merek b { display: block; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .merek small { color: var(--emas-terang); font-size: 12px; font-weight: 500; }
 .nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; flex: 1; scrollbar-width: thin; }
@@ -306,7 +311,7 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-colo
 .kertas .serif { font-family: 'Times New Roman', 'Tinos', 'Liberation Serif', serif; }
 .kertas .ar { font-family: var(--f-arab); direction: rtl; font-size: 12pt; line-height: 1.15; }
 .kop { display: grid; grid-template-columns: 26mm 1fr 26mm; align-items: center; border-bottom: 3.5px double #000; padding-bottom: 2.5mm; }
-.kop .logo { width: 23mm; height: 23mm; border-radius: 50%; object-fit: contain; }
+.kop .logo { width: 24mm; height: 24mm; object-fit: contain; object-position: center; display: block; }
 .kop .logo-ganti { width: 23mm; height: 23mm; border-radius: 50%; border: 1.5px solid #000; display: grid; place-items: center; }
 .kop .teks { text-align: center; }
 .kop .y { font-size: 12.5pt; font-weight: 700; } .kop .m { font-size: 15.5pt; font-weight: 700; letter-spacing: .01em; } .kop .s { font-size: 11pt; font-weight: 700; } .kop .a { font-size: 8.5pt; font-weight: 700; margin-top: 1.5mm; }
@@ -399,3 +404,51 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-colo
 .atur-samping { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 80px; min-width: 0; }
 @media (max-width: 1000px) { .atur-kisi { grid-template-columns: minmax(0, 1fr); } .atur-samping { position: static; } }
 @media (max-width: 600px) { #tabelTA th:nth-child(2), #tabelTA td:nth-child(2) { display: none; } #tabelTA td, #tabelTA th { padding-left: 8px; padding-right: 8px; } }
+
+/* =====================================================================
+ * v1.2 — logo kop di Pengaturan & tampilan HP (tabel jadi kartu, kolom menumpuk)
+ * ===================================================================== */
+.kop-kisi { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; }
+.kop-logo { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.logo-kotak { width: 120px; height: 120px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--garis-2); display: grid; place-items: center; padding: 8px; }
+.logo-kotak img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+@media (max-width: 760px) {
+  .kisi-hp { grid-template-columns: minmax(0, 1fr) !important; }
+  .mapel-kisi > :last-child { order: -1; }
+}
+@media (max-width: 520px) { .kop-kisi { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .isi { padding: 14px 12px 20px; }
+  .kepala-hal { align-items: stretch; }
+  .kepala-hal > div:last-child:not(:first-child) { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .kepala-hal > div:last-child:not(:first-child) > .btn { flex: 1 1 auto; }
+  .logo-top { display: block; } .logo-top .logo-bulat { width: 34px; height: 34px; }
+  .topbar h2 { display: none; }
+  .tabel.susun td, .tabel.susun tr:hover td, .tabel.susun tr.sorot td { background: transparent !important; }
+  .topbar { gap: 8px; }
+  .topbar h2 { font-size: 15px; }
+  .pil-periode { padding: 0 10px; }
+  .kartu-kepala { flex-wrap: wrap; gap: 8px; }
+  .btn, .input, input, select { min-height: 40px; }
+  .btn-ikon { width: 40px; height: 40px; }
+  /* tabel → kartu */
+  .tabel-wrap:has(> .tabel.susun) { overflow: visible; }
+  .tabel.susun, .tabel.susun tbody { display: block; width: 100%; }
+  .tabel.susun thead { display: none; }
+  .tabel.susun tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 14px 16px; border-bottom: 1px solid var(--garis); }
+  .tabel.susun tr:last-child { border-bottom: 0; }
+  .tabel.susun td { display: block; border: 0 !important; padding: 0 !important; text-align: left !important; white-space: normal !important; min-width: 0; height: auto; }
+  .tabel.susun td::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--teks-3); margin-bottom: 2px; }
+  .tabel.susun td.hp-judul { grid-column: 1 / -1; order: -1; font-size: 15.5px; font-weight: 700; }
+  .tabel.susun td.hp-judul::before, .tabel.susun td.hp-aksi::before, .tabel.susun td[data-l=""]::before { display: none; }
+  .tabel.susun td.hp-aksi, .tabel.susun td.hp-penuh { grid-column: 1 / -1; }
+  .tabel.susun td.hp-aksi .aksi-baris, .tabel.susun td.hp-aksi > div { justify-content: flex-start !important; flex-wrap: wrap; gap: 6px; }
+  .tabel.susun td.hp-x, .tabel.susun td:empty { display: none; }
+  .tabel.susun .input, .tabel.susun select { max-width: none !important; width: 100%; }
+  /* versi ringkas: satu baris keterangan + chip */
+  .tabel.susun.ringkas tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 16px; }
+  .tabel.susun.ringkas td::before { display: none; }
+  .tabel.susun.ringkas td { color: var(--teks-2); font-size: 13px; }
+  .tabel.susun.ringkas td.hp-judul { flex-basis: 100%; color: var(--teks); font-size: 15px; }
+  .tabel.susun.ringkas td.hp-aksi { flex-basis: auto; margin-left: auto; }
+}

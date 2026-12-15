@@ -1,4 +1,4 @@
-# Panduan Instalasi — Raport Madin An-Nur v1.1.0
+# Panduan Instalasi — Raport Madin An-Nur v1.2.0
 
 Aplikasi raport Madrasah Diniyah An-Nur Tebing Suluh, terdiri dari dua bagian:
 
@@ -79,7 +79,7 @@ Waktu pemasangan ±40–50 menit. Kerjakan di laptop/komputer.
    ```
    git init
    git add .
-   git commit -m "Raport Madin v1.1.0"
+   git commit -m "Raport Madin v1.2.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/raport-madin.git
    git push -u origin main
@@ -98,7 +98,7 @@ Waktu pemasangan ±40–50 menit. Kerjakan di laptop/komputer.
 ## C. Masuk pertama & setelan awal (admin)
 
 1. Buka alamat situs, pilih **Admin**, lalu ketik PIN dari log setup. Setelah masuk, segera **Ganti PIN** (tombol di kanan atas).
-2. **Pengaturan**: isi kop raport (yayasan, madrasah, status, alamat), logo, kepala madrasah, dan tempat raport. Periksa tahun pelajaran & semester aktif, ukuran kertas (A4/F4), dan teks keterangan kenaikan. Klik **Simpan Pengaturan**.
+2. **Pengaturan**: isi kop raport (yayasan, madrasah, status, alamat), logo (bawaan: logo Yayasan Pondok Pesantren An-Nur; **Ganti Logo** bila perlu, otomatis dipakai juga sebagai logo aplikasi), kepala madrasah, dan tempat raport. Periksa tahun pelajaran & semester aktif, ukuran kertas (A4/F4), dan teks keterangan kenaikan. Klik **Simpan Pengaturan**.
 3. **Kelas & Tingkat**: periksa daftar tingkat dan tandai **tingkat akhir** (santri tingkat ini lulus, tidak naik).
 4. **Mapel & Kurikulum**: tambahkan mapel (nama Latin + Arab) di kategori Kitab, Hafalan, atau Baca Kitab. Setelah itu pilih tingkat, centang mapelnya, dan klik **Simpan Kurikulum**. Setiap tingkat boleh berbeda.
 5. **Akun & PIN** → **Tambah Akun** untuk setiap wali kelas. PIN 6 angka hanya tampil sekali, jadi kirimkan ke guru secara pribadi. Fitur terkait:
@@ -161,6 +161,7 @@ Yang diimpor hanya **biodata santri**. Nilai semester lama tidak dipindah; rapor
 | Mengubah kode backend | **Deploy → Kelola deployment → ✎ → Versi baru → Deploy** (URL /exec tetap sama) |
 | Admin lupa PIN | Jalankan `resetPinAdmin` di Apps Script; PIN baru muncul di log |
 | Wali kelas salah PIN 5 kali | Akun terkunci 15 menit, atau admin melakukan **Reset PIN** |
+| Ikon aplikasi di HP | Ikon layar utama memakai logo An-Nur bawaan. Bila logo diganti dari Pengaturan, logo di dalam aplikasi & kop ikut berganti; ikon yang sudah terpasang di HP tetap logo bawaan |
 | Pasang di HP | Android Chrome: ⋮ → **Instal aplikasi**. iPhone Safari: **Bagikan → Tambahkan ke Layar Utama** |
 
 ---

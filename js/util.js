@@ -156,3 +156,30 @@
 
   g.U = U;
 })(window);
+
+/* ---------- Tabel → kartu di HP: beri label tiap sel dari judul kolom (sekali per baris, ringan) */
+(function () {
+  function labeli(tbl) {
+    var th = tbl.tHead && tbl.tHead.rows[0] ? Array.prototype.slice.call(tbl.tHead.rows[0].cells) : [];
+    var jKol = th.findIndex(function (h) { return h.classList.contains('hp-judul'); });
+    Array.prototype.forEach.call(tbl.tBodies[0] ? tbl.tBodies[0].rows : [], function (tr) {
+      if (tr.dataset.hp) return; tr.dataset.hp = '1';
+      var sel = Array.prototype.slice.call(tr.cells), i = 0, judul = -1;
+      sel.forEach(function (td) {
+        var h = th[i]; i += td.colSpan || 1; if (!h) return;
+        td.setAttribute('data-l', h.textContent.trim());
+        if (h.classList.contains('hp-x')) td.classList.add('hp-x');
+        if (td.querySelector('.aksi-baris') || (td.querySelector('button, a.btn') && !td.querySelector('select, input'))) td.classList.add('hp-aksi');
+        else if (td.querySelector('select, input, .bilah')) td.classList.add('hp-penuh');
+      });
+      if (jKol > -1) judul = jKol;
+      else { judul = sel.findIndex(function (td) { return td.classList.contains('nama-kuat'); }); if (judul < 0) judul = sel.findIndex(function (td) { return !td.classList.contains('hp-x') && !td.classList.contains('hp-aksi') && td.querySelector('b'); }); if (judul < 0) judul = sel.findIndex(function (td) { return !td.classList.contains('hp-x') && !td.classList.contains('hp-aksi'); }); }
+      if (sel[judul]) { sel[judul].classList.add('hp-judul'); sel[judul].classList.remove('hp-penuh'); }
+    });
+  }
+  var jadwal = 0;
+  new MutationObserver(function () {
+    if (jadwal) return;
+    jadwal = requestAnimationFrame(function () { jadwal = 0; document.querySelectorAll('table.susun').forEach(labeli); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+})();

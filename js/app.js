@@ -86,8 +86,18 @@
 
   var App = {
     Pil: Pil,
-    logoUrl: function () { var id = Sesi.boot && Sesi.boot.pengaturan.logo_id; return id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w400' : ''; },
-    logoHtml: function () { var u = this.logoUrl(); return u ? '<img src="' + esc(u) + '" alt="Logo madrasah">' : ikon('mapel'); },
+    /* Logo aplikasi = logo kop. Unggahan admin disimpan sebagai data kecil di Pengaturan (logo_data);
+       tanpa unggahan dipakai logo bawaan madrasah. Disalin ke localStorage agar layar login & ikon tab langsung tampil. */
+    logoKustom: function () { var p = Sesi.boot && Sesi.boot.pengaturan; if (p) return p.logo_data || ''; try { return localStorage.getItem('rm_logo') || ''; } catch (e) { return ''; } },
+    logoUrl: function () { return this.logoKustom() || './img/logo-kop.jpg'; },
+    logoHtml: function () { var k = this.logoKustom(); return k ? '<img class="kustom" src="' + esc(k) + '" alt="Logo madrasah">' : '<img src="./img/logo-app.png" alt="Logo madrasah">'; },
+    logoBulat: function (gaya) { return '<div class="logo-bulat ada-logo' + (this.logoKustom() ? '' : ' bawaan') + '"' + (gaya ? ' style="' + gaya + '"' : '') + '>' + this.logoHtml() + '</div>'; },
+    segarkanLogo: function () { var h = this.logoBulat(); $$('.sidebar .logo-bulat, .logo-top .logo-bulat').forEach(function (e) { e.outerHTML = h; }); this.simpanLogo(); },
+    simpanLogo: function () {
+      var k = (Sesi.boot && Sesi.boot.pengaturan.logo_data) || '';
+      try { if (k) localStorage.setItem('rm_logo', k); else localStorage.removeItem('rm_logo'); } catch (e) { }
+      var ico = document.querySelector('link[rel=icon]'); if (ico) ico.href = k || './icons/favicon-48.png';
+    },
     kerangka: function (jenis) {
       var k = function (w, h) { return '<div class="kerangka" style="width:' + w + ';height:' + h + 'px"></div>'; };
       var kepala = '<div style="display:flex;flex-direction:column;gap:8px">' + k('260px', 28) + k('200px', 14) + '</div>';
@@ -117,7 +127,7 @@
 
     /* ---------- layar */
     layar: function (html) { $('#app').innerHTML = html; },
-    tampilBoot: function () { this.layar('<div class="layar-boot"><div class="logo-bulat">' + ikon('mapel', 'b') + '</div></div>'); },
+    tampilBoot: function () { this.layar('<div class="layar-boot">' + this.logoBulat() + '</div>'); },
     tampilConfig: function () {
       this.layar('<div class="layar-login"><div class="kartu-login"><div class="kepala"><div class="logo-bulat">' + ikon('atur', 'b') + '</div><h1>Konfigurasi belum lengkap</h1></div>' +
         '<div class="info kuning">' + ikon('peringatan') + '<span>Isi alamat server (URL <code>/exec</code> dari Google Apps Script) di berkas <b>js/config.js</b>, lalu unggah ulang ke GitHub.</span></div></div></div>');
@@ -126,7 +136,7 @@
     tampilLogin: function (pesan) {
       Router.seq++;
       this.layar('<div class="layar-login"><form class="kartu-login" id="formLogin" autocomplete="off">' +
-        '<div class="kepala"><div class="logo-bulat">' + ikon('mapel', 'b') + '</div><span class="redup kecil">Madrasah Diniyah An-Nur</span><h1>Masuk Aplikasi Raport</h1></div>' +
+        '<div class="kepala">' + this.logoBulat() + '<span class="redup kecil">Madrasah Diniyah An-Nur</span><h1>Masuk Aplikasi Raport</h1></div>' +
         '<div class="isian"><label for="pilAkun">Nama Pengguna</label><select id="pilAkun" class="input" required><option value="">Memuat daftar…</option></select></div>' +
         '<div class="isian"><label>PIN</label>' + U.pinHtml('login') + '</div>' +
         '<button class="btn btn-primer btn-lebar" id="btnMasuk" type="submit">Masuk ' + ikon('panah', 'k') + '</button>' +
@@ -136,10 +146,18 @@
       API.hangatkan();
       var pil = $('#pilAkun'), pin = $('[data-pin=login]');
       var terakhir = localStorage.getItem('rm_akun') || '';
+      /* daftar nama: tampil seketika dari simpanan terakhir, lalu disegarkan diam-diam */
+      var isiDaftar = function (d, fokus) {
+        var dipilih = pil.value || terakhir;
+        pil.innerHTML = '<option value="">— Pilih nama Anda —</option>' + d.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === dipilih ? ' selected' : '') + '>' + esc(u.nama) + ' (' + esc(u.ket) + ')</option>'; }).join('');
+        if (fokus && pil.value) U.$('input', pin).focus();
+      };
+      var simpanan = null; try { simpanan = JSON.parse(localStorage.getItem('rm_daftar') || 'null'); } catch (e) { }
+      if (simpanan && simpanan.length) isiDaftar(simpanan, true);
       T('auth.daftar', {}, { diam: true }).then(function (d) {
-        pil.innerHTML = '<option value="">— Pilih nama Anda —</option>' + d.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === terakhir ? ' selected' : '') + '>' + esc(u.nama) + ' (' + esc(u.ket) + ')</option>'; }).join('');
-        if (pil.value) U.$('input', pin).focus();
-      }).catch(function (er) { pil.innerHTML = '<option value="">Gagal memuat</option>'; App.galatLogin(er.message); });
+        try { localStorage.setItem('rm_daftar', JSON.stringify(d)); } catch (e) { }
+        if (JSON.stringify(d) !== JSON.stringify(simpanan)) isiDaftar(d, !simpanan);
+      }).catch(function (er) { if (!simpanan) { pil.innerHTML = '<option value="">Gagal memuat</option>'; App.galatLogin(er.message); } });
       U.pasangPin(pin, function () { if (pil.value) $('#formLogin').requestSubmit ? $('#formLogin').requestSubmit() : App.masuk(); });
       $('#formLogin').addEventListener('submit', function (e) { e.preventDefault(); App.masuk(); });
     },
@@ -179,15 +197,16 @@
       var item = function (m) { return '<a href="#/' + m[0] + '" data-hal="' + m[0] + '">' + ikon(m[2]) + '<span>' + m[1] + '</span></a>'; };
       var kelasku = this.kelasTersedia(b.ta).map(function (k) { return k.nama; });
       this.layar('<div class="bilah-muat"></div>' +
-        '<aside class="sidebar" id="sidebar"><div class="merek"><div class="logo-bulat">' + this.logoHtml() + '</div><div style="min-width:0"><b>Raport Madin An-Nur</b><small>' + (admin ? 'Admin' : 'Wali Kelas') + '</small></div></div>' +
+        '<aside class="sidebar" id="sidebar"><div class="merek">' + this.logoBulat() + '<div style="min-width:0"><b>Raport Madin An-Nur</b><small>' + (admin ? 'Admin' : 'Wali Kelas') + '</small></div></div>' +
         '<nav class="nav" aria-label="Menu utama">' + MENU_WALI.map(item).join('') + (admin ? '<div class="pemisah">Master Data</div>' + MENU_ADMIN.map(item).join('') : '') + '</nav>' +
         '<div class="nav-kaki"><a id="btnPasang" hidden>' + ikon('hp') + '<span>Pasang Aplikasi</span></a><a id="btnKeluar">' + ikon('keluar') + '<span>Keluar</span></a></div></aside>' +
-        '<div class="utama"><header class="topbar"><button class="btn btn-ikon" id="btnLaci" aria-label="Menu" style="display:none">' + ikon('menu') + '</button><h2 id="judulTop"></h2>' +
+        '<div class="utama"><header class="topbar"><button class="btn btn-ikon" id="btnLaci" aria-label="Menu" style="display:none">' + ikon('menu') + '</button><span class="logo-top">' + this.logoBulat() + '</span><h2 id="judulTop"></h2>' +
         '<div class="kanan"><button class="pil-periode" id="pilPeriode">' + ikon('kalender', 'k') + '<span id="teksPeriode"></span>' + ikon('bawah', 'k') + '</button>' +
         '<button class="btn btn-hantu btn-kecil" id="btnGantiPin">' + ikon('pin', 'k') + '<span class="panjang">Ganti PIN</span></button>' +
         '<div class="pengguna-mini"><div class="avatar">' + esc(U.inisial(me.nama)) + '</div><div><b>' + esc(me.nama) + '</b><small>' + (admin ? 'Admin' : 'Wali Kelas ' + esc(kelasku.join(', '))) + '</small></div></div></div></header>' +
         '<main class="isi" id="isi"></main></div>' +
-        '<nav class="navbawah" aria-label="Menu cepat"><a href="#/beranda" data-hal="beranda">' + ikon('beranda') + 'Beranda</a><a href="#/santri" data-hal="santri">' + ikon('santri') + 'Santri</a><a href="#/nilai" data-hal="nilai">' + ikon('nilai') + 'Nilai</a><a href="#/leger" data-hal="leger">' + ikon('leger') + 'Leger</a><a id="btnLainnya">' + ikon('lainnya') + 'Lainnya</a></nav>');
+        '<nav class="navbawah" aria-label="Menu cepat">' + (admin ? [['beranda', 'Beranda', 'beranda'], ['kelas', 'Kelas', 'kelas'], ['santri', 'Santri', 'santri'], ['cetak', 'Cetak', 'cetak']] : [['beranda', 'Beranda', 'beranda'], ['santri', 'Santri', 'santri'], ['nilai', 'Nilai', 'nilai'], ['leger', 'Leger', 'leger']]).map(function (m) { return '<a href="#/' + m[0] + '" data-hal="' + m[0] + '">' + ikon(m[2]) + m[1] + '</a>'; }).join('') + '<a id="btnLainnya">' + ikon('lainnya') + 'Lainnya</a></nav>');
+      this.simpanLogo();
       this.perbaruiPeriode();
       if (matchMedia('(max-width: 900px)').matches) $('#btnLaci').style.display = '';
       $('#btnLaci').onclick = $('#btnLainnya').onclick = function () { App.bukaLaci(); };
@@ -199,7 +218,13 @@
       if (!location.hash || location.hash === '#/') history.replaceState(null, '', '#/beranda');
       Router.tampilkan();
       /* ambil lebih dulu saat idle: halaman yang paling sering dibuka */
-      Data.prefetch(['santri', 'nilai', 'absensi', 'leger'].reduce(function (a, id) { var d = Halaman[id]; return d && d.muat ? a.concat(d.muat({})) : a; }, []));
+      this.prefetchPeran();
+    },
+    /* ambil lebih dulu saat idle: menu yang paling sering dibuka peran ini (1 batch) */
+    prefetchPeran: function () {
+      if (!Sesi.boot) return;
+      var admin = Sesi.me.peran === 'ADMIN';
+      Data.prefetch((admin ? ['santri', 'kelas', 'akun', 'cetak', 'nilai', 'log'] : ['santri', 'nilai', 'cetak']).reduce(function (a, id) { var d = Halaman[id]; return d && d.muat ? a.concat(d.muat({})) : a; }, []));
     },
     perbaruiPeriode: function () {
       var t = $('#teksPeriode'); if (!t) return;
@@ -264,7 +289,7 @@
       if (bootLama) {                                       // F5: gambar dari boot tersimpan, segarkan diam-diam
         Sesi.terapkanBoot(bootLama); Data.pulihkanSesi(); Pil.pastikan(); this.tampilApp();
         API.panggil('auth.boot', {}, { diam: true }).then(function (b) {
-          if (hashData(b) !== hashData(bootLama)) { Sesi.terapkanBoot(b); Pil.pastikan(); App.perbaruiPeriode(); Router.segarkanDiam(); }
+          if (hashData(b) !== hashData(bootLama)) { Sesi.terapkanBoot(b); Pil.pastikan(); App.perbaruiPeriode(); App.segarkanLogo(); Router.segarkanDiam(); }
         }).catch(function () { });
         return;
       }
@@ -273,7 +298,7 @@
         .catch(function (er) { if (er.code === 'AUTH_REQUIRED') return; App.tampilLogin(er.message); });
     },
     segarkanBoot: function () {
-      return API.panggil('auth.boot', { _fresh: true }, { diam: true }).then(function (b) { Sesi.terapkanBoot(b); Pil.pastikan(); App.perbaruiPeriode(); return b; });
+      return API.panggil('auth.boot', { _fresh: true }, { diam: true }).then(function (b) { Sesi.terapkanBoot(b); Pil.pastikan(); App.perbaruiPeriode(); App.segarkanLogo(); return b; });
     }
   };
 
