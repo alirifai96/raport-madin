@@ -1,4 +1,4 @@
-# Panduan Instalasi — Raport Madin An-Nur v1.0.0
+# Panduan Instalasi — Raport Madin An-Nur v1.1.0
 
 Aplikasi raport Madrasah Diniyah An-Nur Tebing Suluh, terdiri dari dua bagian:
 
@@ -79,7 +79,7 @@ Waktu pemasangan ±40–50 menit. Kerjakan di laptop/komputer.
    ```
    git init
    git add .
-   git commit -m "Raport Madin v1.0.0"
+   git commit -m "Raport Madin v1.1.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/raport-madin.git
    git push -u origin main
@@ -119,6 +119,16 @@ Waktu pemasangan ±40–50 menit. Kerjakan di laptop/komputer.
 | **Cetak** raport (satu santri atau sekelas), biodata, dan leger, lalu tanda tangan manual | Admin |
 | **Semester genap:** Beranda/Pengaturan → **Pindah ke Semester Genap**. Wali kelas mengisi keputusan Naik/Tinggal di Absensi; keterangan "Naik ke Kelas …" tampil di raport | Admin, wali kelas |
 | **Akhir tahun:** **Kenaikan Kelas** (4 langkah). Tahun pelajaran baru dibuat, kelas & kurikulum disalin, santri dipindah sesuai keputusan. Biodata tidak perlu diisi ulang | Admin |
+
+### Menambah tahun pelajaran
+
+**Pengaturan → Periode Aktif → Tambah Tahun Pelajaran**. Admin juga bisa membukanya dari pilihan periode di kanan atas.
+
+1. Isi tahun pelajaran (mis. `2026/2027`). Usulan otomatis adalah tahun setelah yang terakhir.
+2. Bila perlu, **salin susunan** dari tahun lain, yaitu kelas + wali kelas dan kurikulum per tingkat. Biodata santri tidak disalin dan tidak perlu diisi ulang.
+3. Centang **Jadikan tahun pelajaran aktif sekarang** hanya bila santri akan dimasukkan manual. Biasanya tahun baru disiapkan dulu (status *Disiapkan*), lalu diaktifkan lewat **Kenaikan Kelas** agar santri ikut naik.
+
+Di tabel **Daftar Tahun Pelajaran**, tahun yang belum aktif punya tombol **Jadikan Aktif**. Tahun yang masih kosong (belum punya kelas atau santri) bisa dihapus. Tahun aktif dan tahun yang sudah berisi data tidak bisa dihapus.
 
 Santri yang pindah atau keluar cukup **dinonaktifkan** (Data Santri → ikon nonaktif). Santri nonaktif tidak masuk penilaian, ranking, maupun leger, dan datanya tidak dihapus.
 

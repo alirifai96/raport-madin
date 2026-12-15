@@ -52,6 +52,54 @@
       T('semester.set', { smt: s }, { lengkap: true }).then(function (r) { Pil.smt = s; Pil.simpan(); return sesudahTulis(r.pesan); }).catch(gagal(btn));
     });
   }
+  /* ---------- tahun pelajaran */
+  function taBerikut() {
+    var b = Sesi.boot, maks = b.daftarTA.reduce(function (m, t) { var y = Number(String(t).slice(0, 4)); return y > m ? y : m; }, 0) || new Date().getFullYear();
+    return (maks + 1) + '/' + (maks + 2);
+  }
+  function jumlahKelasTA(ta) { return Sesi.boot.kelas.filter(function (k) { return k.ta === ta; }).length; }
+  function modalTambahTA() {
+    var b = Sesi.boot, sumber = b.daftarTA.filter(function (t) { return jumlahKelasTA(t) > 0; }), bawaan = sumber.indexOf(b.ta) > -1 ? b.ta : sumber[0];
+    U.modal({ judul: 'Tambah Tahun Pelajaran', ikon: 'kalender',
+      isi: '<div class="isian"><label for="mtaTA">Tahun Pelajaran <span class="wajib">*</span></label><input id="mtaTA" value="' + esc(taBerikut()) + '" placeholder="2026/2027" inputmode="numeric" autocomplete="off"><small class="redup kecil">Format 2026/2027. Tahun yang sudah ada: ' + esc(b.daftarTA.join(', ')) + '</small></div>' +
+        (sumber.length ? '<div class="isian"><label for="mtaDari">Salin susunan dari</label><select id="mtaDari"><option value="">— Jangan salin (mulai kosong) —</option>' + sumber.map(function (t) { return '<option' + (t === bawaan ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
+          '<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="mtaKelas" checked> Salin kelas &amp; wali kelas</label>' +
+          '<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="mtaKur" checked> Salin kurikulum (mapel per tingkat)</label>' : '') +
+        '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" id="mtaAktif" style="margin-top:3px"> <span>Jadikan tahun pelajaran aktif sekarang (Semester 1)</span></label>' +
+        '<div class="info">' + ikon('info') + '<span>Biodata santri tidak disalin dan tidak perlu diisi ulang. Untuk memindahkan santri ke kelas di tahun baru, gunakan menu <b>Kenaikan Kelas</b> di akhir tahun.</span></div>',
+      kaki: '<button class="btn" data-tutup>Batal</button><button class="btn btn-primer" id="mtaSimpan">' + ikon('tambah', 'k') + 'Tambah</button>',
+      pasang: function (m) {
+        var dari = $('#mtaDari', m.el), atur = function () { var on = dari && dari.value; ['#mtaKelas', '#mtaKur'].forEach(function (id) { var c = $(id, m.el); if (c) c.disabled = !on; }); };
+        if (dari) dari.onchange = atur; atur();
+        $('#mtaSimpan', m.el).onclick = function () {
+          var btn = this, ta = $('#mtaTA', m.el).value.trim(), aktif = $('#mtaAktif', m.el).checked, d = dari ? dari.value : '';
+          if (!/^\d{4}\/\d{4}$/.test(ta)) { U.toast('Format tahun pelajaran: 2026/2027.', 'error'); $('#mtaTA', m.el).focus(); return; }
+          U.sibuk(btn, true);
+          T('ta.tambah', { ta: ta, dari: d, salinKelas: !!(d && $('#mtaKelas', m.el).checked), salinKurikulum: !!(d && $('#mtaKur', m.el).checked), aktifkan: aktif }, { lengkap: true }).then(function (r) {
+            m.tutup();
+            var salin = d && (r.data.kelas || r.data.kurikulum) ? ' ' + r.data.kelas + ' kelas & ' + r.data.kurikulum + ' kurikulum disalin.' : '';
+            if (aktif) { Pil.ta = ''; Pil.smt = ''; Pil.kelas = ''; }
+            return sesudahTulis(r.pesan + salin).then(function () { App.perbaruiPeriode(); });
+          }).catch(gagal(btn));
+        };
+      } });
+  }
+  function aktifkanTA(ta, btn) {
+    var n = jumlahKelasTA(ta);
+    U.konfirmasi({ judul: 'Jadikan ' + ta + ' tahun pelajaran aktif?', ikon: 'kalender',
+      pesan: 'Semua pengguna akan bekerja di <b>' + esc(ta) + ' · Semester 1</b>. ' + (n ? 'Tahun ini punya ' + n + ' kelas.' : '<b>Tahun ini belum punya kelas.</b>') + ' Santri tidak dipindahkan otomatis: untuk menaikkan santri dari tahun sebelumnya, pakai menu <b>Kenaikan Kelas</b>. Data tahun lain tetap tersimpan dan bisa dibuka lewat pilihan periode.',
+      ya: 'Jadikan Aktif' }).then(function (ya) {
+      if (!ya) return; U.sibuk(btn, true);
+      T('ta.aktifkan', { ta: ta, smt: '1' }, { lengkap: true }).then(function (r) { Pil.ta = ''; Pil.smt = ''; Pil.kelas = ''; return sesudahTulis(r.pesan).then(function () { App.perbaruiPeriode(); }); }).catch(gagal(btn));
+    });
+  }
+  function hapusTA(ta, btn) {
+    U.konfirmasi({ judul: 'Hapus tahun pelajaran ' + ta + '?', pesan: 'Tahun pelajaran ini masih kosong (tanpa kelas dan santri), jadi aman dihapus dari daftar.', ya: 'Hapus', kelasTombol: 'btn-bahaya' }).then(function (ya) {
+      if (!ya) return; U.sibuk(btn, true);
+      T('ta.hapus', { ta: ta }, { lengkap: true }).then(function (r) { if (Pil.ta === ta) Pil.ta = ''; return sesudahTulis(r.pesan); }).catch(gagal(btn));
+    });
+  }
+  window.AdminTA = { tambah: modalTambahTA };
   function kunciKelas(id, kunci, smt, btn) {
     var k = App.kelas(id) || { nama: '' };
     U.konfirmasi({ judul: kunci ? 'Kunci nilai ' + k.nama + ' Semester ' + smt + '?' : 'Buka kunci ' + k.nama + '?', ikon: kunci ? 'kunci' : 'buka', warna: 'indigo', ya: kunci ? 'Kunci' : 'Buka Kunci',
@@ -376,20 +424,22 @@
       var b = Sesi.boot, s = b.pengaturan;
       var f = function (k, label, ph, kls) { return '<div class="isian ' + (kls || '') + '"><label for="p_' + k + '">' + label + '</label><input id="p_' + k + '" data-k="' + k + '" value="' + esc(s[k] || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (/_ar$|judul_/.test(k) ? ' class="arab" dir="rtl"' : '') + '></div>'; };
       ctx.el.innerHTML = '<div class="kepala-hal"><div><h1>Pengaturan Lembaga & Semester</h1><p>Kop raport, penandatangan, periode aktif, teks keterangan kenaikan, dan format cetak.</p></div></div>' +
-        '<div class="kisi-2" style="grid-template-columns:minmax(0,8fr) minmax(0,4fr);align-items:start"><div style="display:flex;flex-direction:column;gap:16px">' +
+        '<div class="atur-kisi"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Kop Raport</h3></div><div class="kartu-isi" style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px"><div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div class="logo-bulat" style="width:96px;height:96px;background:#fff;box-shadow:0 0 0 1px var(--garis-2)">' + (App.logoUrl() ? '<img src="' + esc(App.logoUrl()) + '" alt="Logo">' : '<span class="redup">' + ikon('gambar', 'b') + '</span>') + '</div><label class="btn btn-kecil" style="cursor:pointer">' + ikon('unggah', 'k') + 'Unggah Logo<input type="file" id="fileLogo" accept="image/png,image/jpeg,image/webp" hidden></label><small class="redup kecil" style="text-align:center">PNG/JPG, latar putih/transparan</small></div>' +
         '<div style="display:flex;flex-direction:column;gap:12px">' + f('nama_yayasan', 'Nama Yayasan') + '<div class="kisi-2" style="grid-template-columns:2fr 1fr">' + f('nama_madrasah', 'Nama Madrasah') + f('status_madrasah', 'Status') + '</div>' + f('alamat', 'Alamat') + '</div></div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Penandatangan & Tanggal</h3></div><div class="kartu-isi kisi-3">' + f('kepala_madrasah', 'Kepala Madrasah') + f('tempat_raport', 'Tempat Raport') + '<div class="isian"><label>Tanggal Raport</label><input type="date" data-k="tanggal_raport" value="' + esc(s.tanggal_raport || '') + '"><small class="redup kecil">Kosong = tanggal hari cetak</small></div></div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Periode Aktif</h3></div><div class="kartu-isi" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end"><div class="isian"><label>Tahun Pelajaran</label><input readonly value="' + esc(b.ta) + '" style="width:150px"></div><div class="isian"><label>Semester Aktif</label><span class="lencana l-aktif" style="height:40px;padding:0 14px">' + (b.smt === '2' ? '2 (Genap)' : '1 (Ganjil)') + '</span></div>' +
         (b.smt === '1' ? '<button class="btn btn-primer" id="pGenap">' + ikon('serah') + 'Pindah ke Semester Genap</button>' : '<button class="btn" id="pGanjil">Kembali ke Semester Ganjil</button>') + '<a class="btn btn-hantu" href="#/kenaikan">Tahun pelajaran baru → Kenaikan Kelas</a></div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--garis);padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>Daftar Tahun Pelajaran</b><button class="btn btn-kecil" id="taTambah">' + ikon('tambah', 'k') + 'Tambah Tahun Pelajaran</button></div>' +
+        '<div class="tabel-wrap"><table class="tabel" id="tabelTA"><thead><tr><th>Tahun Pelajaran</th><th class="kanan">Kelas</th><th>Status</th><th class="kanan">Aksi</th></tr></thead><tbody>' + b.daftarTA.map(function (t) { var n = b.kelas.filter(function (k) { return k.ta === t; }).length, aktif = t === b.ta; return '<tr><td class="nama-kuat">' + esc(t) + '</td><td class="kanan ttb">' + n + '</td><td>' + (aktif ? '<span class="lencana l-aktif">Aktif · Smt ' + b.smt + '</span>' : (t > b.ta ? '<span class="lencana">Disiapkan</span>' : '<span class="lencana">Arsip</span>')) + '</td><td class="kanan"><div class="aksi-baris" style="justify-content:flex-end">' + (aktif ? '' : '<button class="btn btn-kecil" data-ta-aktif="' + esc(t) + '">Jadikan Aktif</button>' + (n ? '' : '<button class="btn btn-ikon bahaya" title="Hapus" aria-label="Hapus ' + esc(t) + '" data-ta-hapus="' + esc(t) + '">' + ikon('tutup') + '</button>')) + '</div></td></tr>'; }).join('') + '</tbody></table></div></div>' +
         '<div class="kisi-2">' + f('judul_smt1', 'Judul Ujian Semester 1 (Arab)') + f('judul_smt2', 'Judul Ujian Semester 2 (Arab)') + '</div></div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Teks Keterangan Kenaikan (Raport Genap)</h3></div><div class="kartu-isi kisi-2">' + f('teks_naik', 'Naik (Latin)') + f('teks_naik_ar', 'Naik (Arab)') + f('teks_tinggal', 'Tinggal (Latin)') + f('teks_tinggal_ar', 'Tinggal (Arab)') + f('teks_lulus', 'Lulus (Latin)') + f('teks_lulus_ar', 'Lulus (Arab)') + '</div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Cetak</h3></div><div class="kartu-isi kisi-2"><div class="isian"><label>Ukuran kertas bawaan</label><div class="pilihan"><label><input type="radio" name="kertas" data-k="kertas" value="A4"' + (s.kertas !== 'F4' ? ' checked' : '') + '> A4 (210×297 mm)</label><label><input type="radio" name="kertas" data-k="kertas" value="F4"' + (s.kertas === 'F4' ? ' checked' : '') + '> F4 / Folio (215×330 mm)</label></div></div>' +
         '<div class="isian"><label>QR verifikasi di raport final</label><div class="pilihan"><label><input type="radio" name="qr" data-k="tampilkan_qr" value="ya"' + (s.tampilkan_qr !== 'tidak' ? ' checked' : '') + '> Tampilkan</label><label><input type="radio" name="qr" data-k="tampilkan_qr" value="tidak"' + (s.tampilkan_qr === 'tidak' ? ' checked' : '') + '> Sembunyikan</label></div></div></div></div>' +
         '<div class="kartu"><div class="kartu-kepala"><h3>Impor Data dari Aplikasi/Spreadsheet Lama</h3><span class="lencana">Hanya dibaca</span></div><div class="kartu-isi" style="display:flex;flex-direction:column;gap:12px"><p class="redup" style="margin:0">Pindahkan biodata santri dari spreadsheet lama (mis. Buku Induk atau rekap Excel di Google Drive). Kolom dikenali dari judulnya (NIS, Nama, L/P, Kelas, Nama Ayah, …). Aman diulang: NIS yang sudah ada dilewati.</p>' +
         '<div class="isian"><label>URL / ID spreadsheet lama</label><input id="migSumber" placeholder="https://docs.google.com/spreadsheets/d/…"></div><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="migTimpa"> Timpa biodata santri yang NIS-nya sudah ada</label>' +
-        '<div style="display:flex;gap:8px"><button class="btn" id="migPindai">' + ikon('cari', 'k') + 'Pindai (tanpa menyimpan)</button><button class="btn btn-primer" id="migJalan" disabled>' + ikon('unduh', 'k') + 'Jalankan Impor</button></div><div id="migHasil"></div></div></div>' +
-        '</div><div style="display:flex;flex-direction:column;gap:16px;position:sticky;top:80px"><div class="kartu"><div class="kartu-kepala"><h3>Pratinjau Kop Raport</h3><span class="lencana l-aktif">Langsung</span></div><div class="kartu-isi"><div id="pratKop" style="border:1px solid var(--garis);border-radius:8px;padding:12px;background:#fff;color:#000;font-family:\'Times New Roman\',serif;text-align:center"></div></div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="migPindai">' + ikon('cari', 'k') + 'Pindai (tanpa menyimpan)</button><button class="btn btn-primer" id="migJalan" disabled>' + ikon('unduh', 'k') + 'Jalankan Impor</button></div><div id="migHasil"></div></div></div>' +
+        '</div><div class="atur-samping"><div class="kartu"><div class="kartu-kepala"><h3>Pratinjau Kop Raport</h3><span class="lencana l-aktif">Langsung</span></div><div class="kartu-isi"><div id="pratKop" style="border:1px solid var(--garis);border-radius:8px;padding:12px;background:#fff;color:#000;font-family:\'Times New Roman\',serif;text-align:center"></div></div></div>' +
         '<div class="kartu kartu-isi" style="display:flex;flex-direction:column;gap:10px"><b>Pemeliharaan</b><span class="redup kecil">Versi server: ' + esc(API.versiServer || '-') + ' · respons terakhir ' + API.lastMs + ' ms</span><button class="btn" id="pSegar">' + ikon('segar', 'k') + 'Muat ulang semua data dari server</button><span class="redup kecil">Pakai bila Anda baru mengedit langsung di Google Sheets (jalankan juga <code>bersihkanCache</code> di Apps Script).</span></div>' +
         '<button class="btn btn-primer btn-lebar" id="pSimpan" disabled>' + ikon('simpan') + 'Simpan Pengaturan</button></div></div>';
       var kotor = false, nilai = function () { var o = {}; $$('[data-k]', ctx.el).forEach(function (x) { if (x.type === 'radio') { if (x.checked) o[x.getAttribute('data-k')] = x.value; } else o[x.getAttribute('data-k')] = x.value; }); return o; };
@@ -399,6 +449,9 @@
       ctx.on('input', '[data-k]', function () { kotor = true; $('#pSimpan', ctx.el).disabled = false; prat(); });
       ctx.on('change', '[data-k]', function () { kotor = true; $('#pSimpan', ctx.el).disabled = false; prat(); });
       ctx.on('click', '#pSimpan', function (e, btn) { U.sibuk(btn, true); T('pengaturan.simpan', { data: nilai() }, { lengkap: true }).then(function (r) { kotor = false; sesudahTulis(r.pesan); }).catch(gagal(btn)); });
+      ctx.on('click', '#taTambah', function () { modalTambahTA(); });
+      ctx.on('click', '[data-ta-aktif]', function (e, t) { aktifkanTA(t.getAttribute('data-ta-aktif'), t); });
+      ctx.on('click', '[data-ta-hapus]', function (e, t) { hapusTA(t.getAttribute('data-ta-hapus'), t); });
       ctx.on('click', '#pGenap', function (e, t) { gantiSemester('2', t); });
       ctx.on('click', '#pGanjil', function (e, t) { gantiSemester('1', t); });
       ctx.on('click', '#pSegar', function (e, t) { U.sibuk(t, true); Data.hapusSemua(); App.segarkanBoot().then(function () { U.toast('Data dimuat ulang dari server.'); Router.muatUlang(); }).catch(gagal(t)); });

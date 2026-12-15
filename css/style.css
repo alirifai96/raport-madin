@@ -393,3 +393,9 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-colo
   #areaCetak .kertas:last-child { page-break-after: auto; break-after: auto; }
 }
 #areaCetak { display: none; }
+
+/* Pengaturan: 2 kolom di laptop, 1 kolom di HP/tablet */
+.atur-kisi { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; align-items: start; }
+.atur-samping { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 80px; min-width: 0; }
+@media (max-width: 1000px) { .atur-kisi { grid-template-columns: minmax(0, 1fr); } .atur-samping { position: static; } }
+@media (max-width: 600px) { #tabelTA th:nth-child(2), #tabelTA td:nth-child(2) { display: none; } #tabelTA td, #tabelTA th { padding-left: 8px; padding-right: 8px; } }

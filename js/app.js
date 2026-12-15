@@ -214,6 +214,7 @@
       p.innerHTML = '<div class="isian"><label>Tahun Pelajaran</label><select class="input" id="popTA">' + b.daftarTA.map(function (t) { return '<option' + (t === Pil.ta ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></div>' +
         '<div class="isian"><label>Semester</label><div class="pilihan"><label><input type="radio" name="popSmt" value="1"' + (Pil.smt === '1' ? ' checked' : '') + '> 1 (Ganjil)</label><label><input type="radio" name="popSmt" value="2"' + (Pil.smt === '2' ? ' checked' : '') + '> 2 (Genap)</label></div></div>' +
         '<div class="redup kecil">Periode aktif: ' + esc(b.ta) + ' · Semester ' + b.smt + '. Periode lain ditandai "Arsip".</div>' +
+        (Sesi.me.peran === 'ADMIN' && window.AdminTA ? '<button class="btn btn-hantu btn-kecil" id="popTambahTA" style="justify-content:flex-start">' + ikon('tambah', 'k') + 'Tambah tahun pelajaran</button>' : '') +
         '<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-kecil" id="popAktif">Kembali ke aktif</button><button class="btn btn-primer btn-kecil" id="popTerap">Terapkan</button></div>';
       document.body.appendChild(p);
       var tutup = function (e) { if (!p.contains(e.target)) { p.remove(); document.removeEventListener('click', tutup); } };
@@ -224,6 +225,7 @@
       };
       $('#popTerap', p).onclick = function () { terap($('#popTA', p).value, ($('input[name=popSmt]:checked', p) || {}).value || '1'); };
       $('#popAktif', p).onclick = function () { terap(b.ta, b.smt); };
+      var tbh = $('#popTambahTA', p); if (tbh) tbh.onclick = function () { p.remove(); document.removeEventListener('click', tutup); window.AdminTA.tambah(); };
     },
     bukaLaci: function () {
       $('#sidebar').classList.add('buka');
