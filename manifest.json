@@ -1,0 +1,16 @@
+{
+  "name": "Raport Madin An-Nur",
+  "short_name": "Raport Madin",
+  "description": "Raport Madrasah Diniyah An-Nur Tebing Suluh",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF6F1",
+  "theme_color": "#0E3F28",
+  "orientation": "any",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
